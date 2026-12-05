@@ -9,5 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install validator dependencies
+        run: npm ci --prefix .github/scripts
       - name: Check skill folders and frontmatter
         run: node .github/scripts/validate_skills.js

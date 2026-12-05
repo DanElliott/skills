@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { parse } = require("yaml");
 
 const root = path.resolve(__dirname, "../..");
 const skillsDir = path.join(root, "skills");
@@ -48,20 +49,24 @@ function validate() {
       continue;
     }
 
-    const frontmatter = lines.slice(1, end).join("\n");
-    const fields = {};
-    for (const field of ["name", "description"]) {
-      const matches = [...frontmatter.matchAll(new RegExp(`^${field}:\\s*(.*)$`, "gm"))]
-        .map((match) => match[1].trim().replace(/^(['"])(.*)\1$/, "$2"));
-      if (matches.length !== 1 || !matches[0]) {
-        errors.push(`${relativePath}: frontmatter needs one non-empty ${field} field.`);
-      } else {
-        fields[field] = matches[0];
-      }
+    let fields;
+    try {
+      fields = parse(lines.slice(1, end).join("\n"), { mapAsMap: true, uniqueKeys: true });
+    } catch (error) {
+      errors.push(`${relativePath}: invalid YAML frontmatter: ${error.message}`);
+      continue;
     }
-
-    if (fields.name !== skillName) {
-      errors.push(`${relativePath}: name must match directory (${JSON.stringify(skillName)}).`);
+    if (!(fields instanceof Map)) {
+      errors.push(`${relativePath}: frontmatter must be a YAML mapping.`);
+      continue;
+    }
+    for (const field of ["name", "description"]) {
+      const value = fields.get(field);
+      if (typeof value !== "string" || value.trim() === "") {
+        errors.push(`${relativePath}: frontmatter needs one non-empty string for ${field}.`);
+      } else if (field === "name" && value !== skillName) {
+        errors.push(`${relativePath}: name must match directory (${JSON.stringify(skillName)}).`);
+      }
     }
   }
 

@@ -36,4 +36,4 @@ Turn a branch's changes into a Jira draft written in Atlassian Wiki Markup.
 | Panel | `{panel:title=Note}...{panel}` |
 | Table | `\|\|head\|\|head\|\|` then `\|cell\|cell\|` |
 
-Jira renders Markdown syntax (`##`, backticks, `**bold**`, `[l](u)`) literally; write only the forms above.
+Use the Wiki Markup forms above for Jira fields that use the wiki renderer.
