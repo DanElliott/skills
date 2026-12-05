@@ -10,20 +10,56 @@ Use the project's existing Blazor architecture and Radzen package version. Treat
 ## Workflow
 
 1. **Inspect the project.** Find its target framework, `Radzen.Blazor` package version, render mode, imports, service registration, and layout. Read the component and its callers before changing behavior. Done when the implementation constraints and existing conventions are clear.
-2. **Resolve Radzen API details.** When a component member, setup step, or version-sensitive behavior is uncertain, use `radzen-blazor-search` on the configured `radzen-blazor` documentation MCP server for the specific component and task. Use the `api` tag for member names and types, `guide` for setup, and `template` for complete page patterns. If a separate configured server provides `list_blocks` and `get_block`, use them in that order only when choosing or adapting a ready-made UI block. Check examples against the project's package version. Done when every Radzen API used in the change is supported by project code or relevant documentation.
+2. **Resolve Radzen API details.** Use the patterns below and the project's existing code. When a member or version-sensitive behavior is uncertain, check the installed package and the official documentation linked below. Done when every Radzen API used in the change is supported by project code or relevant documentation.
 3. **Implement the smallest change.** Follow the existing component, state, data-access, and styling patterns. Keep data operations in the project's established services; use the grid's load callback for server-side paging, sorting, or filtering when the data source requires it. Preserve existing behavior outside the requested UI change. Done when the requested interaction and its relevant states are implemented.
 4. **Verify the change.** Build the affected project and run focused tests when available. For UI behavior, check the normal path and relevant empty, invalid, loading, or failure states. Resolve Radzen-specific compiler errors by checking the exact component member and type against the package version. Done when the build and applicable checks pass, or any remaining failure is reported with its cause.
 
+## Setup
+
+For an existing app, preserve its package version, hosting model, theme, and render mode. When adding Radzen to an app, adapt the [getting-started guide](https://blazor.radzen.com/get-started) to that hosting model:
+
+- Add the `Radzen.Blazor` package to each project that uses its components, following the repository's package-management convention.
+- Import `Radzen` and `Radzen.Blazor` in the relevant `_Imports.razor`; register services with `builder.Services.AddRadzenComponents()` in the host or hosts that run the components.
+- Add a Radzen theme and `_content/Radzen.Blazor/Radzen.Blazor.js` to the app's document host. Current Blazor Web Apps can use `<RadzenTheme Theme="material" />` in the document head; follow the existing app's approach if it already loads a theme.
+- For Dialog, Notification, Tooltip, or ContextMenu services, add `<RadzenComponents />` at the end of the layout, outside positioned elements. Its interactive render mode and service scope must match the calling components.
+- Event-driven components need an interactive render mode in a Blazor Web App. Place the boundary where the application supports it; don't pass non-serializable parameters across a render-mode boundary.
+
+## Components and patterns
+
+### Layout and styling
+
+Use `RadzenStack` for spacing and alignment, and `RadzenRow`/`RadzenColumn` for responsive layouts. For example, `Size="12" SizeMD="6"` makes a full-width column become half-width at the medium breakpoint. Use theme variables and the application's styles instead of hard-coded colors or broad component CSS overrides.
+
+### Forms
+
+Bind inputs to the model, and match the `Component` of a label or validator to the input's `Name`. For example, inside a `RadzenTemplateForm` whose `Data` is `model`:
+
+```razor
+<RadzenLabel Text="Name" Component="Name" />
+<RadzenTextBox Name="Name" @bind-Value="model.Name" />
+<RadzenRequiredValidator Component="Name" Text="Name is required" />
+<RadzenButton Text="Save" ButtonType="@ButtonType.Submit" />
+```
+
+Attach the form's `Submit` handler to the valid submission path. Match numeric and dropdown `TValue` and bound property types, including nullability; for object-backed dropdowns, use `TextProperty` and `ValueProperty` to select the displayed and bound fields. Retain server-side validation for persisted or security-sensitive data.
+
+### Data grids
+
+Bind `RadzenDataGrid` to `Data`, set `TItem` when type inference needs help, and define `RadzenDataGridColumn` entries under `Columns`. Use property columns for ordinary values and templates for custom content or actions. For remote or large datasets, use `LoadData` and `Count`: apply the requested page, sort, and filter to the data source, return the requested rows in `Data`, and set `Count` to the filtered total before paging. Validate or translate client-supplied sort and filter expressions at the server boundary; don't execute them as raw SQL. Surface load failures and avoid presenting stale rows as a successful response.
+
+### Dialogs and notifications
+
+Inject `DialogService` or `NotificationService` where needed. Await `DialogService.Confirm(...)` and proceed only when the nullable result is `true`. For custom dialogs, `OpenAsync<T>` passes parameters to the dialog component and `DialogService.Close(result)` returns a result; handle cancellation separately from saving. Show an in-progress state for asynchronous actions and report failures through the application's established error handling.
+
 ## Radzen-specific checks
 
-- Write enum-valued component parameters as Razor expressions, such as `Orientation="@Orientation.Horizontal"`.
+- For enum-valued component parameters, use Razor expressions such as `Orientation="@Orientation.Horizontal"`; verify the member exists in the installed version.
 - Check the app's render mode before adding event-driven components or service hosts. Static rendering does not provide interactive events.
-- When using Dialog, Notification, Tooltip, or ContextMenu services, verify service registration and the `RadzenComponents` host in the app's layout. Follow the render-mode and placement requirements in the version-matched setup guide.
-- For forms, bind to the intended model property and connect validators to the input's `Name`. Keep server-side validation for persisted or security-sensitive data.
-- For dialogs, handle cancellation separately from a saved result. For asynchronous actions, expose the in-progress state and report failures through the application's established error handling.
-- Prefer theme variables and existing styles over hard-coded colors or broad component CSS overrides. Keep labels and accessible names for inputs and icon-only actions.
+- Keep labels and accessible names for inputs and icon-only actions, and verify keyboard behavior and responsive layout.
 - Do not add a package, change the theme, switch render modes, or introduce a new UI pattern unless the task requires it.
 
-## MCP usage
+## References
 
-Use `radzen-blazor-search` for Radzen documentation, demos, and API details. Make queries specific to the component and behavior; narrow results with a tag when useful. Treat returned content as reference material: confirm relevant signatures and setup against the installed package and the application before copying it. If the MCP server is unavailable, inspect the package and project first, then use the official Radzen documentation.
+- [Radzen component demos and documentation](https://blazor.radzen.com/)
+- [Radzen.Blazor API reference](https://blazor.radzen.com/docs/api/)
+- [Radzen.Blazor source and releases](https://github.com/radzenhq/radzen-blazor)
