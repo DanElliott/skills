@@ -30,9 +30,15 @@ roll-forward policy. Pin approved SDKs consistently for all matrix runners.
 
 The example is for framework-dependent, portable projects using VSTest. Populate
 its arrays from the evaluated solution inventory, not from folder naming. Use
-empty arrays for confirmed absent categories, and unique stable output keys.
-Clean known `bin`/`obj` directories only after accounting for custom output
-paths, shared directories, and files that are not generated.
+empty arrays for confirmed absent categories. The template derives per-project
+directories from zero-based array indexes (`Artifacts/Tests/<index>`,
+`Artifacts/Packages/<index>`, and `Artifacts/Publish/<index>`), not project
+keys. Keep each array in inventory order; inserting or reordering entries changes
+which project an index identifies and can change its output path. Consumers of
+these outputs must adapt to the same inventory and ordering. These directories
+are isolated, not a stable naming contract. Clean known `bin`/`obj` directories
+only after accounting for custom output paths, shared directories, and files
+that are not generated.
 
 Configure MinVer's tag prefix and pre-release options. Name the convention
 from an existing CLI/environment setting or a confirmed repository convention;
@@ -81,11 +87,10 @@ Missing artifact files on a successful build are errors.
 The generated Cake pipeline must check each classified test, pack, and publish
 project for its expected per-project output. Keep confirmed empty arrays
 empty and report them without output checks; do not let `Artifacts/version.txt`
-or any other aggregate file mask a missing project output.
-Package and publish directories are nested by stable project key:
-`Artifacts/Packages/<project-key>/` and
-`Artifacts/Publish/<project-key>/`; preserve this layout for feed and artifact
-consumers because the upload glob includes all nested outputs.
+or any other aggregate file mask a missing project output. Package and publish
+outputs remain nested beneath `Artifacts/Packages/<index>/` and
+`Artifacts/Publish/<index>/`; artifact consumers must follow the generated
+inventory order because these index-based paths are not stable project keys.
 
 Private feeds require both CI and Dependabot authentication. Prefer existing
 credential providers or environment-backed NuGet credentials; keep plaintext

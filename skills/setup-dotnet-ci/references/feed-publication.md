@@ -48,7 +48,7 @@ Compare the remaining versions case-sensitively; a mismatch fails publication:
       throw "The published release has no tag name."
     }
     if ($prefix.Length -gt 0 -and
-        -not $tag.StartsWith($prefix, [System.StringComparison]::Ordinal)) {
+        -not $tag.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
       throw "Release tag '$tag' does not use the configured prefix '$prefix'."
     }
 
