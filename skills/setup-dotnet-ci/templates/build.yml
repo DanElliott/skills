@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: ["__DEFAULT_BRANCH__"]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout history and tags
+        uses: actions/checkout@__CHECKOUT_REF__
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install solution SDK and tool runtime
+        uses: actions/setup-dotnet@__SETUP_DOTNET_REF__
+        with:
+          dotnet-version: |
+            __SOLUTION_SDK__
+            __TOOL_SDK__
+      - name: Restore local tools
+        run: dotnet tool restore
+      - name: Run Cake pipeline
+        run: dotnet cake build.cake --target=Default
+      - name: Read computed version
+        id: version
+        run: |
+          $version = (Get-Content -Raw Artifacts/version.txt).Trim()
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Upload build outputs
+        uses: actions/upload-artifact@__UPLOAD_ARTIFACT_REF__
+        with:
+          name: build-${{ matrix.os }}-${{ steps.version.outputs.version }}
+          path: |
+            Artifacts/version.txt
+            Artifacts/Packages/
+            Artifacts/Publish/
+          if-no-files-found: error
+      - name: Upload test diagnostics
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@__UPLOAD_ARTIFACT_REF__
+        with:
+          name: tests-${{ matrix.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: Artifacts/Tests/
+          if-no-files-found: warn

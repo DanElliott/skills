@@ -1,0 +1,7 @@
+name-template: '__TAG_PREFIX__$RESOLVED_VERSION'
+tag-template: '__TAG_PREFIX__$RESOLVED_VERSION'
+change-title-escapes: '\<*_&'
+template: |
+  ## Changes
+
+  $CHANGES
