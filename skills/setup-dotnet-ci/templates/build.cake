@@ -7,6 +7,7 @@ var packProjects = new FilePath[] { File("__PACK_PROJECT_PATH__") };
 var publishProjects = new FilePath[] { File("__PUBLISH_PROJECT_PATH__") };
 DirectoryPath artifacts = Directory("./Artifacts");
 var version = "";
+var minVerTagPrefix = "__TAG_PREFIX__";
 
 Func<DotNetMSBuildSettings> versionSettings = () =>
     new DotNetMSBuildSettings()
@@ -40,9 +41,11 @@ Task("Restore")
     .Does(() =>
     {
         IEnumerable<string> output;
+        var arguments = new ProcessArgumentBuilder().Append("minver");
+        arguments.Append("--tag-prefix").AppendQuoted(minVerTagPrefix);
         var exitCode = StartProcess("dotnet", new ProcessSettings
         {
-            Arguments = new ProcessArgumentBuilder().Append("minver"),
+            Arguments = arguments,
             RedirectStandardOutput = true
         }, out output);
         if (exitCode != 0)
@@ -54,7 +57,11 @@ Task("Restore")
         Information("Version: {0}", version);
         System.IO.File.WriteAllText(
             artifacts.CombineWithFilePath("version.txt").FullPath, version);
-        DotNetRestore(solution.FullPath);
+        DotNetRestore(solution.FullPath, new DotNetRestoreSettings
+        {
+            MSBuildSettings = new DotNetMSBuildSettings()
+                .WithProperty("Configuration", configuration)
+        });
     });
 
 Task("Build")
@@ -83,6 +90,11 @@ Task("Test")
                 ResultsDirectory = artifacts.Combine(Directory("Tests/" + i)),
                 MSBuildSettings = versionSettings()
             });
+            var resultsDirectory = artifacts.Combine(Directory("Tests/" + i));
+            if (!DirectoryExists(resultsDirectory)
+                || GetFiles(resultsDirectory.FullPath + "/**/*.trx").Count() == 0)
+                throw new Exception(
+                    "Test project produced no TRX result: " + testProjects[i].FullPath);
         }
     });
 
@@ -92,15 +104,23 @@ Task("Pack")
     {
         if (packProjects.Length == 0)
             Information("No packable projects.");
-        foreach (var project in packProjects)
+        for (var i = 0; i < packProjects.Length; i++)
+        {
+            var project = packProjects[i];
+            var outputDirectory = artifacts.Combine(Directory("Packages/" + i));
             DotNetPack(project.FullPath, new DotNetPackSettings
             {
                 Configuration = configuration,
                 NoBuild = true,
                 NoRestore = true,
-                OutputDirectory = artifacts.Combine(Directory("Packages")),
+                OutputDirectory = outputDirectory,
                 MSBuildSettings = versionSettings()
             });
+            if (!DirectoryExists(outputDirectory)
+                || GetFiles(outputDirectory.FullPath + "/**/*.nupkg").Count() == 0)
+                throw new Exception(
+                    "Packable project produced no package: " + project.FullPath);
+        }
     });
 
 Task("Publish")
@@ -110,6 +130,7 @@ Task("Publish")
         if (publishProjects.Length == 0)
             Information("No publishable applications.");
         for (var i = 0; i < publishProjects.Length; i++)
+        {
             DotNetPublish(publishProjects[i].FullPath, new DotNetPublishSettings
             {
                 Configuration = configuration,
@@ -118,6 +139,12 @@ Task("Publish")
                 OutputDirectory = artifacts.Combine(Directory("Publish/" + i)),
                 MSBuildSettings = versionSettings()
             });
+            var outputDirectory = artifacts.Combine(Directory("Publish/" + i));
+            if (!DirectoryExists(outputDirectory)
+                || GetFiles(outputDirectory.FullPath + "/**/*").Count() == 0)
+                throw new Exception(
+                    "Publishable project produced no output: " + publishProjects[i].FullPath);
+        }
     });
 
 Task("Default").IsDependentOn("Publish");

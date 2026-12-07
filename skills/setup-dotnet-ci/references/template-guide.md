@@ -7,7 +7,7 @@ expressions and Release Drafter's `$CHANGES`/`$RESOLVED_VERSION` variables.
 | Template | Destination | Required adaptation |
 | --- | --- | --- |
 | `dotnet-tools.json` | `.config/dotnet-tools.json` | Resolve compatible exact tool versions; merge unrelated tools. |
-| `build.cake` | `build.cake` | Solution and classified project paths; test-runner settings; version policy. |
+| `build.cake` | `build.cake` | Solution and classified project paths; test-runner settings; version policy and `__TAG_PREFIX__` tag prefix. |
 | `build.yml` | `.github/workflows/build.yml` | Branch, SDK versions, action SHAs, supported runners. |
 | `dependabot.yml` | `.github/dependabot.yml` | Manifest directories and private registries. |
 | `release-drafter-workflow.yml` | `.github/workflows/release-drafter.yml` | Branch, action SHA and host-specific settings. |
@@ -34,13 +34,19 @@ empty arrays for confirmed absent categories, and unique stable output keys.
 Clean known `bin`/`obj` directories only after accounting for custom output
 paths, shared directories, and files that are not generated.
 
-Configure MinVer's tag prefix and pre-release options in the existing shared
-configuration or environment. Confirm missing conventions before choosing
-them. The Cake example captures CLI stdout once, checks its exit code, and
-passes the result explicitly through MSBuild. Its `MinVerSkip` property avoids
-recalculating the version when the MinVer MSBuild package is also installed.
-Adapt this to an existing compatible policy rather than changing assembly
-versioning silently.
+Configure MinVer's tag prefix and pre-release options. Name the convention
+from an existing CLI/environment setting or a confirmed repository convention;
+do not treat an MSBuild-only `MinVerTagPrefix` property as an input to
+`minver-cli`. Replace `__TAG_PREFIX__` with the exact CLI prefix inside the
+surrounding quotes in the C# template, such as `"v"` for `v1.2.3` tags or `""`
+after confirming the repository uses no prefix. Confirm missing conventions
+before choosing them. The Cake example always passes `--tag-prefix` explicitly,
+including an empty confirmed prefix, so an ambient `MINVERTAGPREFIX` cannot
+override the convention. The CLI validates the prefix while Cake captures stdout
+once, checks its exit code, and passes the result explicitly through MSBuild.
+Its `MinVerSkip` property avoids recalculating the version when the MinVer
+MSBuild package is also installed. Adapt this to an existing compatible policy
+rather than changing assembly versioning silently.
 
 Disable `GeneratePackageOnBuild` for this pipeline so automatic packing cannot
 precede the test gate. Inspect custom build targets for equivalent early
@@ -48,6 +54,7 @@ packaging/publication side effects and resolve them before enabling CI.
 
 For MTP, consult the installed SDK/framework runner's documentation and adapt
 Cake arguments/logging; VSTest's `--logger trx` and collectors are not universal.
+Adapt the per-project result check to the same runner's report format.
 For multi-target tests, preserve per-framework results instead of fixed log
 filenames. Add coverage collectors only when the required package is present.
 Runtime-specific/self-contained publishing needs matching restore/build inputs
@@ -71,6 +78,14 @@ The build template uses PowerShell Core on every runner, read-only token
 permissions, full checkout history, and no feed/deployment writes. Successful
 outputs and diagnostic uploads are separate; failed tests still fail the job.
 Missing artifact files on a successful build are errors.
+The generated Cake pipeline must check each classified test, pack, and publish
+project for its expected per-project output. Keep confirmed empty arrays
+empty and report them without output checks; do not let `Artifacts/version.txt`
+or any other aggregate file mask a missing project output.
+Package and publish directories are nested by stable project key:
+`Artifacts/Packages/<project-key>/` and
+`Artifacts/Publish/<project-key>/`; preserve this layout for feed and artifact
+consumers because the upload glob includes all nested outputs.
 
 Private feeds require both CI and Dependabot authentication. Prefer existing
 credential providers or environment-backed NuGet credentials; keep plaintext

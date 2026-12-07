@@ -26,6 +26,49 @@ publication, add a separately approved policy instead of treating every manual
 build as trusted publication. PRs, including Dependabot and same-repository
 PRs, never upload packages to a feed.
 
+Place the release comparison after artifact download and before every feed push.
+Pass the event tag through the environment rather than interpolating it into
+the PowerShell script. Remove the established tag prefix, then normalize both
+versions exactly like `build.cake` (`Split('+')[0]`) to exclude build metadata.
+Compare the remaining versions case-sensitively; a mismatch fails publication:
+
+```yaml
+- name: Verify published release tag
+  if: ${{ github.event_name == 'release' }}
+  shell: pwsh
+  env:
+    RELEASE_TAG: ${{ github.event.release.tag_name }}
+    TAG_PREFIX: "__TAG_PREFIX__"
+    COMPUTED_VERSION: ${{ needs.build.outputs.version }}
+  run: |
+    $tag = $env:RELEASE_TAG
+    $prefix = $env:TAG_PREFIX
+
+    if ([string]::IsNullOrWhiteSpace($tag)) {
+      throw "The published release has no tag name."
+    }
+    if ($prefix.Length -gt 0 -and
+        -not $tag.StartsWith($prefix, [System.StringComparison]::Ordinal)) {
+      throw "Release tag '$tag' does not use the configured prefix '$prefix'."
+    }
+
+    $releaseVersion = ($tag.Substring($prefix.Length) -split '\+', 2)[0]
+    $packageVersion = ($env:COMPUTED_VERSION -split '\+', 2)[0]
+
+    if ($releaseVersion.Length -eq 0) {
+      throw "Release tag '$tag' has no version after its prefix."
+    }
+    if ($packageVersion -cne $releaseVersion) {
+      throw "Package version '$packageVersion' does not match release tag version '$releaseVersion'."
+    }
+```
+
+The prefix placeholder is an established tag prefix such as `v`, or an empty
+string in a project that has no prefix. Replace it once; do not infer a prefix
+from the release name. The published-release guard is the only branch that
+executes the check, so default-branch prerelease packages follow the unchanged
+default-branch path. Verification failures leave the feed untouched.
+
 Give `packages: write` only to a GitHub Packages upload job; other feeds need
 their own narrowly scoped secret or identity. Derive the correct feed endpoint
 from the actual host; GitHub.com examples are not Enterprise endpoints.
