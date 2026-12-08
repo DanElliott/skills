@@ -12,7 +12,7 @@ Turn a branch's changes into a Jira draft written in Atlassian Wiki Markup.
 1. **Pin the range.** Base is the branch the user names, else the remote default branch. Compute `git merge-base <base> HEAD`. Done when you hold a merge-base SHA.
 2. **Read the change.** Run `git log <merge-base>..HEAD` and `git diff <merge-base>...HEAD`. Open every changed file whose diff is not self-explanatory. Done when each changed file is accounted for in one behavior-level sentence.
 3. **Find the why.** Take intent from commit messages, branch name, linked issue keys, and PR text. Done when you can state the problem solved in one sentence; if the diff holds no answer, ask the user.
-4. **Draft.** Write the three parts below. Done when every behavior from step 2 appears in the description or a criterion.
+4. **Draft.** Write the three parts below as a work item drafted before implementation: frame the background as the problem, changes as work to do, and criteria as outcomes to verify. Retain relevant technical constraints and migration notes, without referring to existing commits or presenting the work as completed. Done when every behavior from step 2 appears in the description or a criterion.
 5. **Present** the draft inside one `text` code block so the markup stays raw, then name any assumptions.
 
 ## Draft parts
