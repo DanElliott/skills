@@ -7,6 +7,7 @@ A personally curated collection of portable agent skills. I may accept outside c
 - [`draft-jira-issue`](skills/draft-jira-issue/SKILL.md): Draft a Jira issue from a branch's changes.
 - [`google-dev-docs-style`](skills/google-dev-docs-style/SKILL.md): Write clear replies and documentation in Google developer documentation style.
 - [`radzen-blazor`](skills/radzen-blazor/SKILL.md): Build and troubleshoot Blazor UI with Radzen.Blazor.
+- [`vads-development`](skills/vads-development/SKILL.md): Build VADS interfaces, with ASP.NET Core-first guidance for setup, components, and form patterns.
 - [`setup-dotnet-ci`](skills/setup-dotnet-ci/SKILL.md): Set up .NET GitHub CI with Cake, MinVer, Dependabot, and Release Drafter.
 
 ## Install
