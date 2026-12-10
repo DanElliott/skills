@@ -8,12 +8,12 @@ Use this when a Blazor app keeps Radzen.Blazor components (buttons, alerts) but 
 2. **Split the base theme.** Separate (a) the component rules and (b) the `:root` variable block of `--rz-*` custom properties. Keep the component CSS as-is in one file and put the variable block in a small, readable file of the app's own (for example `vads-theme.css`).
 3. **Load both in place of `<RadzenTheme>`.** Link the component CSS, then the variable file, in the document head. Keep `_content/Radzen.Blazor/Radzen.Blazor.js`.
 4. **Resolve font paths.** Radzen `@font-face` rules use relative URLs (such as `fonts/MaterialSymbolsOutlined.woff2`). When the CSS is copied elsewhere, the URLs break and ligature icons render as literal words ("info"). Copy the icon fonts from the package's `staticwebassets/css/fonts/` (verify the path) into the app's `wwwroot`, and rewrite the `src: url(...)` paths to match the served location.
-5. **Set the document font.** Radzen buttons and alerts inherit `font-family` from the document. Radzen only sets it inside `RadzenLayout`/its body component, so outside that layout add an explicit rule: `body { font-family: "Public Sans", sans-serif; }`. Without it they fall back to the browser default (serif).
+5. **Self-host the document font.** Obtain Public Sans Latin `.woff2` files from the installed VADS assets (for example `@department-of-veterans-affairs/css-library`), verify their paths, and copy them into `wwwroot/fonts`. Declare separate `@font-face` rules with `font-weight: 400` for Regular and `font-weight: 600 700` for Bold, each with its asset's `unicode-range`; assigning the Regular file a weight range synthesizes bold.
+   Set `body { font-family: "Public Sans", sans-serif; }` for buttons and alerts outside `RadzenLayout`. Done when the actual font URLs serve HTTP 200 and `document.fonts` confirms the used Regular and Bold faces are `loaded` (see Verify).
 
 ## VADS sources of truth
 
 - **Component values:** read exact padding, radius, font size, weight, and colors from the compiled component CSS in the installed `web-components` npm package (for example `va-button` and `va-alert` stylesheets under its `dist`). Don't guess.
-- **Font:** obtain Public Sans from the VADS assets package (the `@department-of-veterans-affairs/css-library` / assets fonts, verify the package and path), copy the `.woff2` into `wwwroot/fonts`, and declare it with `@font-face`. Self-host it.
 - **Tokens:** read color tokens from the VADS CSS library's token file rather than hard-coding hex values from memory.
 
 ## Token mapping to `--rz-*`
@@ -37,16 +37,23 @@ Contrast caveat: white text on the VADS orange danger color is about 4.2:1, belo
 
 Match the compiled `va-button` CSS: Public Sans, weight 700, `1rem` font size, VADS padding, and VADS border radius. Map the primary, secondary, and danger button colors from the tokens above, and the focus outline to the VADS focus color.
 
+For navigation rendered as a link-styled button, use the [RadzenLink specificity and nested-span checks](../../radzen-blazor/SKILL.md#radzen-specific-checks), then complete the per-button comparison below.
+Arrow-style links (for example Create an account, PIV, CAC) use a chevron `›` inside a filled circle and weight 700; inline and help-list links use weight 400.
+
 ## Alert mapping (`va-alert`)
 
 Match the compiled `va-alert` CSS: a tinted background per severity, a thick left bar in the severity color, dark text, and VADS font sizes and spacing. Confirm the alert icon glyphs load (see the font step above).
 
+For an info alert, use a flex row with a leading 20px dark circle “i” icon marked `aria-hidden="true"`, an 8px `info` left border, and an `info-lighter` background; resolve colors from VADS tokens.
+
 ## Verify
 
-- The project builds. If a running dev server locks the build output (file in use errors), stop it and rebuild; don't misread this as a code failure.
-- The theme CSS and font files are served with HTTP 200.
-- With a headless browser, check the computed `font-family` of a button and an alert is Public Sans, the colors match the VADS tokens, `document.fonts` shows Public Sans and the icon font as loaded, and alert icons render as glyphs, not words.
-- Without a headless browser installed, fetch the served CSS and font URLs (for example with `curl`) and confirm 200 responses, correct paths, and the `@font-face` rules.
+- Build the project and follow the [tracked dev-server lifecycle](../../radzen-blazor/SKILL.md#workflow) for browser checks.
+- If configured Chrome is missing, install Playwright's Chromium or Firefox (`npx playwright install chromium firefox`) and launch the installed browser; Playwright MCP supports `--browser firefox` or an existing portable/alternate Chrome via `--executable-path /path/to/chrome`.
+- After navigation, wait for Blazor static SSR navigation to settle, then `await document.fonts.ready` before measuring with `evaluate`; this avoids navigation destroying the execution context.
+- Capture screenshots covering every button and compare each one's `getComputedStyle` against the source: `background`, `color`, `text-decoration`, `font-family`, `font-size`, and `font-weight`. Done when every button matches the source's appearance and typography.
+- Complete the document-font step's asset and loaded-face criteria; also confirm theme CSS serves HTTP 200, button/alert computed fonts are Public Sans, the icon face in `document.fonts` is `loaded`, and alert icons render as glyphs.
+- HTTP checks (for example `curl`) establish asset availability only; report rendered styles and font verification as incomplete until the browser checks pass.
 
 ## Out of scope
 

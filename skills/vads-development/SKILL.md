@@ -15,6 +15,8 @@ Use this skill when a task involves VADS components, styles, form patterns, or s
 4. **Implement the smallest change.** Preserve the application's hosting model and frontend pipeline. Prefer VADS components, tokens, and utilities over custom lookalikes. Adapt design concepts across stacks, but keep framework-specific code in its own integration. Done when the requested behavior works without changing unrelated UI or application architecture.
 5. **Verify the result.** Build the affected project and run focused tests. Check the relevant interaction, validation and error states, keyboard behavior, and responsive layout. Done when applicable checks pass, or remaining failures and unverified behavior are reported plainly.
 
+For local browser checks, follow the [tracked dev-server lifecycle](../radzen-blazor/SKILL.md#workflow). For Radzen themes, complete the [screenshots, computed-style comparison, font readiness, and browser fallbacks](references/radzen-theme.md#verify).
+
 ## Shared guidance
 
 - Use the VADS CSS library and web-component packages already chosen by the project. Follow its package manager, asset bundler, and deployment conventions rather than adding a second loading path.
