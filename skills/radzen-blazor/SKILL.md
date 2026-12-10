@@ -22,6 +22,7 @@ For an existing app, preserve its package version, hosting model, theme, and ren
 - Import `Radzen` and `Radzen.Blazor` in the relevant `_Imports.razor`; register services with `builder.Services.AddRadzenComponents()` in the host or hosts that run the components.
 - Add a Radzen theme and `_content/Radzen.Blazor/Radzen.Blazor.js` to the app's document host. Current Blazor Web Apps can use `<RadzenTheme Theme="material" />` in the document head; follow the existing app's approach if it already loads a theme.
 - For Dialog, Notification, Tooltip, or ContextMenu services, add `<RadzenComponents />` at the end of the layout, outside positioned elements. Its interactive render mode and service scope must match the calling components.
+- To use a custom standalone theme (for example one aligned to the VA Design System) instead of `<RadzenTheme>`, only when the task asks for it, follow [VADS theme for Radzen](../vads-development/references/radzen-theme.md). It covers splitting a base theme, resolving relative font paths, and setting the document font; verify Radzen file names against the installed package.
 - Event-driven components need an interactive render mode in a Blazor Web App. Place the boundary where the application supports it; don't pass non-serializable parameters across a render-mode boundary.
 
 ## Components and patterns
@@ -60,6 +61,7 @@ Inject `DialogService` or `NotificationService` where needed. Await `DialogServi
 
 ## References
 
+- [VADS theme for Radzen](../vads-development/references/radzen-theme.md)
 - [Radzen component demos and documentation](https://blazor.radzen.com/)
 - [Radzen.Blazor API reference](https://blazor.radzen.com/docs/api/)
 - [Radzen.Blazor source and releases](https://github.com/radzenhq/radzen-blazor)
