@@ -58,7 +58,7 @@ Inject `DialogService` or `NotificationService` where needed. Await `DialogServi
 ## Radzen-specific checks
 
 - **RadzenLink as button:** `.rz-link` rules can outrank single-class button selectors; target `a.rz-link.<class>`, scoped as needed to outrank rules such as `.va-main a.rz-link`.
-  Style its nested `span.rz-link-text` for inner layout and inherited button typography; set button colors and `text-decoration: none` on the anchor and text span. For VADS styling and rendered verification, follow the [button mapping and Verify checks](../vads-development/references/radzen-theme.md#button-mapping-va-button).
+  Style its nested `span.rz-link-text` for inner layout and inherited button typography; set button colors and `text-decoration: none` on the anchor and text span. For VADS styling and rendered verification, follow the [button mapping](../vads-development/references/radzen-theme.md#button-mapping-va-button) and [Verify checks](../vads-development/references/radzen-theme.md#verify).
 - For enum-valued component parameters, use Razor expressions such as `Orientation="@Orientation.Horizontal"`; verify the member exists in the installed version.
 - Check the app's render mode before adding event-driven components or service hosts. Static rendering does not provide interactive events.
 - Keep labels and accessible names for inputs and icon-only actions, and verify keyboard behavior and responsive layout.
