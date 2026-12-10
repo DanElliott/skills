@@ -36,7 +36,7 @@ emailInput.addEventListener('vaInput', (event) => {
 - Use VADS CSS tokens and utility classes for consistent color, typography, spacing, and layout. Confirm exact names in the [design-token documentation](https://design.va.gov/foundation/design-tokens/), [utility guidance](https://design.va.gov/foundation/utilities/), and installed CSS library.
 - Check component attributes against the installed package API and official component documentation before shipping changes.
 
-For example, a project stylesheet can use a VADS token instead of a hard-coded color:
+For example, after loading `dist/tokens/css/variables.css` globally so the custom properties are defined, a project stylesheet can use a VADS token instead of a hard-coded color:
 
 ```css
 .form-section {

@@ -25,7 +25,7 @@ When adapting a pattern to another stack:
 - Give every form field a visible, meaningful label and associate errors with the field.
 - Use semantic headings in order and one page-level `h1`. Do not use a heading level only to achieve a visual size.
 - Keep all actions available by keyboard, with a visible focus indicator and a logical focus order.
-- When a client-side navigation or validation update changes the page, move focus to a meaningful new heading or the first invalid field. Avoid focusing large landmarks as a substitute for focusing the changed content.
+- When client-side navigation changes the page, move focus to a meaningful new heading. For errors that block the next action, such as a failed submit, move focus to the error summary or first invalid field; announce inline validation updates without moving focus. Avoid focusing large landmarks as a substitute for focusing the changed content.
 - Use VADS components as documented; do not add redundant ARIA attributes or override built-in accessibility behavior without a tested need.
 - Check contrast, zoom/reflow, keyboard interaction, and dynamic announcements for the page as a whole. A component's built-in accessibility does not establish that the surrounding page is accessible.
 
