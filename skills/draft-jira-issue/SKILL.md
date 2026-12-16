@@ -18,7 +18,7 @@ Turn a branch's changes into a Jira draft written in Atlassian Wiki Markup.
 ## Draft parts
 
 - **Title**: imperative, under 80 characters, names the outcome for the user or system, no issue key.
-- **Description**: Atlassian Wiki Markup with these sections: `h2. Background` (the why), `h2. Changes` (bulleted behavior, not file lists), `h2. Notes` (migrations, config, risks; omit when empty).
+- **Description**: Atlassian Wiki Markup with these sections: `h2. Background` (the why), `h2. Proposed Changes` (bulleted behavior, not file lists), `h2. Notes` (migrations, config, risks; omit when empty).
 - **Acceptance criteria**: `h2. Acceptance Criteria` as a `*` bullet list of observable, testable outcomes; each one verifiable by someone who never read the diff.
 
 ## Atlassian Wiki Markup
